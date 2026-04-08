@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>📰 {{ translations["Articles"] }}</h2>
+
+  <!-- ADD ARTICLE FORM -->
+   {% if session.get("role") in ["admin", "employee"] %}
+  <form method="post" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+      <input name="title" placeholder="{{ translations['Title'] }}" required>
+      <input name="category" placeholder="{{ translations['Category'] }}" required>
+      <input name="source" placeholder="{{ translations['Source'] }}" required>
+      <button type="submit" class="btn">
+          ➕ {{ translations["Add Article"] }}
+      </button>
+  </form>
+  {% endif %}
+
+  <!-- SEARCH FORM -->
+  <form method="get" style="display:flex; gap:10px; margin-bottom:20px;">
+      <input name="q" placeholder="🔍 {{ translations['Search Articles'] }}" value="{{ q or '' }}">
+      <button type="submit" class="btn">
+          {{ translations["Search"] }}
+      </button>
+  </form>
+
+<div class="articles-grid">
+
+{% for article in articles %}
+
+<div class="article-card">
+
+<div class="article-header">
+ <b>{{ article.title }}</b>
+</div>
+
+<div class="article-info">
+<p><b>{{ translations["Category"] }}:</b> {{ article.category }}</p>
+<p><b>{{ translations["Source"] }}:</b> {{ article.source }}</p>
+<p><b>{{ translations["Date"] }}:</b> {{ article.date }}</p>
+<p>
+<b>{{ translations["Status"] }}:</b>
+
+{% if article.status == "approved" %}
+<span class="status approved">Approved</span>
+
+
+{% endif %}
+
+</p>
+</div>
+{% if session.get("role") == "admin" %} 
+<div class="article-actions">
+  
+<a href="/delete/{{article.id}}" class="delete-btn">🗑 {{ translations["Delete"] }}</a>
+</div>
+{% endif %}
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

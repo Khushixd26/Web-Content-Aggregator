@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>💬 {{ translations["Comments"] }}</h2>
+
+  <!-- ADD COMMENT FORM -->
+  <div class="card" style="margin-bottom:20px;">
+    <form method="post" style="display:flex; gap:10px; flex-wrap:wrap;">
+
+      <select name="article_id" required>
+        <option value="">{{ translations["Select Article"] }}</option>
+        {% for a in articles %}
+          <option value="{{ a.id }}">{{ a.title }}</option>
+        {% endfor %}
+      </select>
+
+      <input type="text" name="user" placeholder="{{ translations['User name'] }}" required>
+
+      <input type="text" name="comment" placeholder="{{ translations['Comment message'] }}" required>
+
+      <button type="submit" class="btn">➕ {{ translations["Add Comment"] }}</button>
+
+    </form>
+  </div>
+
+  <!-- SEARCH FORM -->
+  <form method="get" style="margin-bottom:15px; display:flex; gap:10px;">
+    <input type="text" name="q" placeholder="{{ translations['Search Comments'] }}" value="{{ q or '' }}">
+    <button class="btn">🔍 {{ translations["Search"] }}</button>
+  </form>
+
+  <!-- TABLE -->
+   <div class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>{{ translations["User"] }}</th>
+          <th>{{ translations["Comment"] }}</th>
+          <th>{{ translations["Article"] }}</th>
+          <th>{{ translations["Date"] }}</th>
+          <th>{{ translations["Action"] }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in comments %}
+        <tr>
+          <td>{{ comments|length - loop.index + 1 }}</td>
+          <td>{{ c.user }}</td>
+          <td>{{ c.comment }}</td>
+          <td>{{ c.article_title or "Unknown" }}</td>
+          <td>{{ c.date }}</td>
+          <td>
+            <a href="{{ url_for('delete_comment', id=c.id) }}" class="btn-delete">🗑 {{ translations["Delete"] }}</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}

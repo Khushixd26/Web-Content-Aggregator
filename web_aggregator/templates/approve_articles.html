@@ -1,0 +1,67 @@
+<h2>Approve Articles</h2>
+
+<div class="tabs">
+    <button onclick="showTab('pending')">Pending</button>
+    <button onclick="showTab('approved')">Approved</button>
+</div>
+
+<!-- Pending Articles -->
+<div id="pending" class="tab-content">
+    <h3>Pending Articles</h3>
+
+    <table border="1" width="100%">
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Article Message</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+        {% for article in pending_articles %}
+        <tr>
+            <td>{{ article.id }}</td>
+            <td>{{ article.title }}</td> 
+            <td>{{ article.content }}</td>
+            <td>Pending</td>
+            <td>
+                <a href="/approve/{{article.id}}">
+                    <button>Approve</button>
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<!-- Approved Articles -->
+<div id="approved" class="tab-content" style="display:none;">
+    <h3>Approved Articles</h3>
+
+    <table border="1" width="100%">
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Article Message</th>
+            <th>Status</th>
+        </tr>
+
+        {% for article in approved_articles %}
+        <tr>
+            <td>{{ article.id }}</td>
+            <td>{{ article.title }}</td>
+            <td>{{ article.content }}</td>
+            <td>Approved</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<script>
+function showTab(tab) {
+    document.getElementById("pending").style.display = "none";
+    document.getElementById("approved").style.display = "none";
+
+    document.getElementById(tab).style.display = "block";
+}
+</script>

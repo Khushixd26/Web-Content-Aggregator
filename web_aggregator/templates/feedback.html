@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📩 {{ translations["Feedback"] }}</h2>
+
+<!-- ADD FEEDBACK -->
+<div class="card" style="margin-bottom:20px;">
+    <form method="post" style="display:grid; grid-template-columns: 1fr 1fr 2fr auto; gap:10px;">
+        <input type="text" name="name" placeholder="{{ translations['Name'] }}" required>
+        <input type="email" name="email" placeholder="{{ translations['Email'] }}" required>
+        <input type="text" name="message" placeholder="{{ translations['Message'] }}" required>
+        <button class="btn btn-primary">➕ {{ translations["Add Feedback"] }}</button>
+    </form>
+</div>
+
+<!-- SEARCH -->
+<div class="card" style="margin-bottom:20px;">
+    <form method="GET" action="/feedback" class="search-form">
+
+    <input type="text"
+           name="search"
+           placeholder="{{ translations['Search Feedback'] }}"
+           value="{{ search }}">
+
+    <button type="submit">🔍{{ translations["Search"] }}</button>
+</form>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+    <table>
+         <thead>
+        <tr>
+          <th>ID</th>
+          <th>{{ translations["Name"] }}</th>
+          <th>{{ translations["Email"] }}</th>
+          <th>{{ translations["Message"] }}</th>
+          <th>{{ translations["Date"] }}</th>
+          <th>{{ translations["Action"] }}</th>
+        </tr>
+      </thead>
+        <tbody>
+            {% for f in feedbacks %}
+            <tr>
+                <td>{{ loop.revindex }}</td>
+                <td>{{ f.name }}</td>
+                <td>{{ f.email }}</td>
+                <td>{{ f.message }}</td>
+                <td>{{ f.date }}</td>
+                <td>
+                    <a href="{{ url_for('delete_feedback', id=f.id) }}" class="btn-delete">
+   🗑 {{ translations["Delete"] }}
+</a>
+
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align:center; opacity:0.6;">{{ translations["No Feedback Found"] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

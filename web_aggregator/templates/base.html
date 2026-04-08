@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ settings.site_name if settings else "Web Aggregator" }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- ChartJS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        body.dark {
+            background: #020617;
+            color: #e5e7eb;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* Layout */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+.sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, #020617, #020617);
+    color: white;
+    padding: 22px 18px;
+}
+
+/* Sidebar Title */
+.sidebar h2 {
+    margin-bottom: 35px;
+    font-size: 24px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+/* Menu */
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+
+    color: #c7d2fe;
+    transition: all 0.25s ease;
+}
+
+/* Icons */
+.menu a i {
+    font-size: 20px;
+}
+
+/* Hover Effect */
+.menu a:hover {
+    background: linear-gradient(135deg, #1e293b, #020617);
+    color: white;
+    transform: translateX(6px);
+}
+
+/* Logout special color */
+.menu a:last-child {
+    color: #f87171;
+}
+
+.menu a:last-child:hover {
+    background: rgba(248,113,113,0.12);
+}
+
+
+        /* Main */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: white;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        body.dark .topbar {
+            background: #020617;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        body.dark .card {
+            background: #020617;
+            border: 1px solid #1e293b;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: scale(1.03);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        body.dark th, body.dark td {
+            border-color: #1e293b;
+        }
+
+        th {
+            background: #f1f5f9;
+            text-align: left;
+        }
+
+        body.dark th {
+            background: #020617;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            width: 100%;
+        }
+
+        body.dark input, body.dark select, body.dark textarea {
+            background: #020617;
+            color: white;
+            border: 1px solid #1e293b;
+        }
+    .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.quick-actions a {
+    background: linear-gradient(135deg, #6366f1, #3b82f6);
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    height: 320px;   /* FIXED HEIGHT */
+    margin-top: 15px;
+}
+
+.chart-card {
+    background: rgba(2,6,23,0.6);
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 15px;
+    height: 100%;
+    position: relative;
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+.card {
+    position: relative;
+    overflow: hidden;   /* THIS STOPS FLOATING OVER OTHER CARDS */
+}
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.stat {
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.blue { color:#3b82f6; }
+.green { color:#22c55e; }
+.purple { color:#a855f7; }
+.orange { color:#f97316; }
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    height: 320px;
+}
+
+.chart-card {
+    height: 320px;
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.quick-actions a {
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #6366f1, #3b82f6);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: bold;
+}
+body.dark input,
+body.dark select,
+body.dark textarea {
+    background: #020617;
+    color: white;
+    border: 1px solid #1e293b;
+}
+
+body.dark table {
+    color: white;
+}
+
+body.dark .table th {
+    background: #020617;
+}
+
+body.dark .table tr {
+    border-bottom: 1px solid #1e293b;
+}
+/* Unified cyan delete button for ALL pages */
+.btn-delete {
+    color: #38bdf8;               /* cyan blue */
+    font-weight: 700;
+    font-size: 15px;
+
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 6px 12px;
+    border-radius: 10px;
+
+    transition: all 0.25s ease;
+}
+
+/* Hover effect */
+.btn-delete:hover {
+    background: rgba(56,189,248,0.15);
+    color: #7dd3fc;
+    transform: scale(1.08);
+}
+
+/* Dark mode */
+body.dark .btn-delete {
+    color: #60a5fa;
+}
+
+body.dark .btn-delete:hover {
+    background: rgba(96,165,250,0.15);
+    color: #93c5fd;
+}
+.article-box{
+border:1px solid #ddd;
+padding:15px;
+margin-bottom:15px;
+border-radius:6px;
+background:#110000;
+}
+
+.approve-btn{
+background:green;
+color:white;
+border:none;
+padding:8px 14px;
+cursor:pointer;
+}
+
+.reject-btn{
+background:red;
+color:white;
+border:none;
+padding:8px 14px;
+cursor:pointer;
+}
+.sources-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:20px;
+margin-top:30px;
+}
+
+.source-card{
+background:#0b1220;
+border-radius:12px;
+padding:20px;
+box-shadow:0 4px 15px rgba(0,0,0,0.4);
+transition:0.3s;
+}
+
+.source-card:hover{
+transform:translateY(-5px);
+}
+
+.source-image img{
+width:60px;
+height:60px;
+object-fit:contain;
+margin-bottom:10px;
+}
+
+.source-content h3{
+margin:0;
+font-size:18px;
+}
+
+.source-content a{
+color:#4da3ff;
+text-decoration:none;
+word-break:break-all;
+}
+
+.category{
+color:#aaa;
+margin:5px 0;
+}
+
+.source-actions{
+margin-top:10px;
+}
+
+.delete-btn{
+color:#ff5c5c;
+text-decoration:none;
+font-weight:bold;
+}
+.articles-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:20px;
+margin-top:30px;
+}
+
+.article-card{
+background:#0b1220;
+padding:20px;
+border-radius:12px;
+box-shadow:0 4px 12px rgba(0,0,0,0.5);
+transition:0.3s;
+}
+
+.article-card:hover{
+transform:translateY(-5px);
+}
+
+.article-header{
+font-size:18px;
+margin-bottom:10px;
+}
+
+.article-info p{
+margin:4px 0;
+color:#ccc;
+}
+
+.article-actions{
+margin-top:10px;
+}
+
+.delete-btn{
+color:#d6330f;
+text-decoration:none;
+font-weight:bold;
+}
+
+.delete-btn:hover{
+text-decoration:underline;
+}
+
+.status{
+padding:4px 10px;
+border-radius:8px;
+font-size:12px;
+font-weight:bold;
+}
+
+.approved{
+background:#16a34a;
+color:white;
+}
+/* ===== LIGHT MODE BOX ===== */
+.source-card,
+.news-card,
+.pending-card,
+.article-card {
+    background: #ffffff !important;
+    color: #000 !important;
+}
+
+/* ===== DARK MODE BOX ===== */
+body.dark .source-card,
+body.dark .news-card,
+body.dark .pending-card,
+body.dark .article-card {
+    background: #1e293b !important;
+    color: #ffffff !important;
+}.source-card h3,
+.news-card h3,
+.pending-card h3,
+.article-card h4,
+.source-card p,
+.news-card p,
+.pending-card p,
+.article-card p {
+    color: inherit !important;
+}
+
+    </style>
+</head>
+
+<body class="{{ 'dark' if settings and settings.theme == 'dark' else '' }}">
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>📊 {{ settings.site_name if settings else "Web Aggregator" }}</h2>
+
+       <div class="menu">
+    <a href="/dashboard"><i class="ri-home-5-line"></i> Dashboard</a>
+    <a href="/articles"><i class="ri-file-list-3-line"></i> Articles</a>
+    <a href="/sources"><i class="ri-global-line"></i> Sources</a>
+    <a href="/comments"><i class="ri-chat-3-line"></i> Comments</a>
+    <a href="/feedback"><i class="ri-inbox-line"></i> Feedback</a>
+    <a href="/settings"><i class="ri-settings-3-line"></i> Settings</a>
+    <a href="/logout"><i class="ri-logout-box-r-line"></i> Logout</a>
+</div>
+
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+        <!-- Topbar -->
+        <div class="topbar">
+
+    <!-- LEFT: LANGUAGE SWITCHER -->
+    <div class="lang-switcher">
+        🌐 Language:
+        <a href="/set_language/en">English</a> |
+        <a href="/set_language/hi">हिंदी</a> |
+        <a href="/set_language/fr">French</a> |
+        <a href="/set_language/kn">ಕನ್ನಡ</a> |
+    </div>
+
+    <!-- CENTER: USER -->
+    <div class="welcome">
+        Welcome, <b>{{ session.get("user") }}</b>
+    </div>
+
+    <!-- RIGHT: SITE NAME -->
+    <div class="site-name">
+        ⏰ {{ settings.site_name if settings else "Web Aggregator" }}
+    </div>
+
+</div>
+
+        <!-- Page Content -->
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

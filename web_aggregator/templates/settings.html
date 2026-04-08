@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.settings-wrapper {
+    max-width: 520px;
+    margin: auto;
+}
+
+/* Card */
+.settings-card {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+
+body.dark .settings-card {
+    background: rgba(2,6,23,0.85);
+    border: 1px solid #1e293b;
+}
+
+/* Title */
+.settings-title {
+    text-align: center;
+    font-size: 26px;
+    margin-bottom: 25px;
+    color: #2563eb;
+    font-weight: 700;
+}
+
+/* Field */
+.field {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.field input, .field select {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    border-radius: 12px;
+    border: 1px solid #cbd5f5;
+    outline: none;
+    background: transparent;
+}
+
+body.dark .field input,
+body.dark .field select {
+    color: white;
+    border: 1px solid #334155;
+}
+
+/* Floating label */
+.field label {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: white;
+    padding: 0 6px;
+    font-size: 13px;
+    color: #475569;
+    transition: 0.2s;
+    pointer-events: none;
+}
+
+body.dark .field label {
+    background: #020617;
+    color: #cbd5f5;
+}
+
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label,
+.field select:focus + label {
+    top: -8px;
+    font-size: 12px;
+    color: #2563eb;
+}
+
+/* Button */
+.settings-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+
+<div class="settings-wrapper">
+  <div class="settings-card">
+
+    <div class="settings-title">
+      ⚙ {{ translations["Application Settings"] }}
+    </div>
+
+    <form method="POST">
+
+      <div class="field">
+        <input type="text" name="site_name"
+               value="{{ settings.site_name }}"
+               required placeholder=" ">
+        <label>🌐 {{ translations["Site Name"] }}</label>
+      </div>
+
+      <div class="field">
+        <select name="theme" required>
+          <option value="light"
+            {% if settings.theme == 'light' %}selected{% endif %}>
+            {{ translations["Light Mode"] }}
+          </option>
+
+          <option value="dark"
+            {% if settings.theme == 'dark' %}selected{% endif %}>
+            {{ translations["Dark Mode"] }}
+          </option>
+        </select>
+        <label>🌙 {{ translations["Theme"] }}</label>
+      </div>
+
+      <div class="field">
+        <input type="number" name="scraping_interval"
+               value="{{ settings.scraping_interval }}"
+               min="1" required placeholder=" ">
+        <label>⏱ {{ translations["Scraping Interval (minutes)"] }}</label>
+      </div>
+    
+      <button class="settings-btn" type="submit">
+        💾 {{ translations["Save Settings"] }}
+      </button>
+
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

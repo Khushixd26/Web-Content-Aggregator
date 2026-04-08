@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="margin-bottom:20px;">
+    📊 {{ translations["Dashboard"] }}{% if session.role %} - {{ session.role|capitalize }}{% endif %}
+</h2>
+
+<!-- ================= STATS ================= -->
+<div class="cards-grid" style="display:flex; flex-wrap:wrap; gap:20px;">
+
+    <div class="card stat-card" style="flex:1 1 45%;">
+        <h1 class="stat blue">{{ total_articles }}</h1>
+        <p>{{ translations["Total Articles"] }}</p>
+    </div>
+
+    <div class="card stat-card" style="flex:1 1 45%;">
+        <h1 class="stat green">{{ total_sources }}</h1>
+        <p>{{ translations["Total Sources"] }}</p>
+    </div>
+
+    <div class="card stat-card" style="flex:1 1 45%;">
+        <h1 class="stat purple">{{ total_users }}</h1>
+        <p>{{ translations["Total Users"] }}</p>
+    </div>
+
+    <div class="card stat-card" style="flex:1 1 45%;">
+        <h1 class="stat orange">{{ total_comments }}</h1>
+        <p>{{ translations["Total Comments"] }}</p>
+    </div>
+
+</div>
+
+<!-- ================= ANALYTICS ================= -->
+<div class="card" style="margin-top:25px;">
+    <h3>📈{{ translations["Analytics"] }}</h3>
+
+    <div class="charts-grid" style="display:flex; flex-wrap:wrap; gap:20px;">
+        <div class="chart-card" style="flex:1 1 45%; height:300px;">
+            <canvas id="articlesChart"></canvas>
+        </div>
+        <div class="chart-card" style="flex:1 1 45%; height:300px;">
+            <canvas id="sourcesChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ================= RECENT ARTICLES ================= -->
+<div class="card" style="margin-top:25px;">
+    <h3>🕒 {{ translations["Recent Articles"] }}</h3>
+
+    {% if recent_articles %}
+    <table style="width:100%; border-collapse:collapse;">
+        <tr>
+            <th>{{ translations["Title"] }}</th>
+            <th>{{ translations["Category"] }}</th>
+            <th>{{ translations["Source"] }}</th>
+            <th>{{ translations["Date"] }}</th>
+        </tr>
+
+        {% for a in recent_articles %}
+        <tr>
+            <td>{{ a.title }}</td>
+            <td>{{ a.category }}</td>
+            <td>{{ a.source }}</td>
+            <td>{{ a.date }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>{{ translations.get("No recent articles","No recent articles") }}</p>
+    {% endif %}
+</div>
+
+<!-- ================= NOTIFICATIONS ================= -->
+<div class="card" style="margin-top:25px;">
+    <h3>🔔 {{ translations["Notifications"] }}</h3>
+    <ul>
+{% for n in notifications %}
+    <li>{{ n["date"] }} — {{ n["message"] }}</li>
+{% else %}
+    <li>No notifications</li>
+{% endfor %}
+</ul>
+</div>
+
+
+{% if session.role == "admin" %}
+
+<h2>{{ translations["Approve Articles"] }}</h2>
+
+{% if pending_articles %}
+
+{% for article in pending_articles %}
+
+<div class="article-box">
+
+<h4>{{ article.title }}</h4>
+
+<p>Category: {{ article.category }}</p>
+<p>Source: {{ article.source }}</p>
+
+<a href="/approve/{{article.id}}">
+<button class="approve-btn">Approve</button>
+</a>
+
+<a href="/reject/{{article.id}}">
+<button class="reject-btn">Reject</button>
+</a>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<p>{{ translations["No pending articles"] }}</p>
+
+{% endif %}
+
+{% endif %}
+{% if session.role == "admin" %}
+
+<h2>{{ translations["Approve Sources"] }}</h2>
+
+<div class="pending-grid">
+
+{% for source in pending_sources %}
+
+<div class="pending-card">
+
+<h4>{{ source.name }}</h4>
+<p>{{ source.category }}</p>
+<p>{{ source.url }}</p>
+
+<div class="actions">
+<a href="/approve_source/{{source.id}}" class="approve-btn">Approve</a>
+<a href="/reject_source/{{source.id}}" class="reject-btn">Reject</a>
+</div>
+
+</div>
+
+{% else %}
+<p>{{ translations["No pending sources"] }}</p>
+{% endfor %}
+
+</div>
+
+{% endif %}
+<!-- ================= CHART JS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const articlesData = JSON.parse('{{ articles_per_day | default({"labels":[], "values":[]}) | tojson | safe }}');
+const sourcesData = JSON.parse('{{ source_distribution | default({"labels":[], "values":[]}) | tojson | safe }}');
+
+// ===== ARTICLES LINE CHART =====
+new Chart(document.getElementById("articlesChart"), {
+    type: "line",
+    data: {
+        labels: articlesData.labels,
+        datasets: [{
+            label: "{{ translations.get('Total Articles','Total Articles') }}",
+            data: articlesData.values,
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+// ===== SOURCES DOUGHNUT CHART =====
+new Chart(document.getElementById("sourcesChart"), {
+    type: "doughnut",
+    data: {
+        labels: sourcesData.labels,
+        datasets: [{
+            data: sourcesData.values,
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+
+{% endblock %}

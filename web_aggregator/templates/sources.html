@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* GRID */
+.sources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+/* CARD */
+.source-card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+.source-card:hover {
+    transform: translateY(-5px);
+}
+
+/* IMAGE */
+.source-card img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    background: white;
+    padding: 5px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+/* DELETE BUTTON */
+.delete-btn {
+    color: red;
+    text-decoration: none;
+}
+</style>
+
+<div class="card">
+  <h2>🌐 {{ translations["Sources"] }}</h2>
+
+  <!-- ADD SOURCE FORM -->
+  {% if session.get("role") in ["admin", "employee"] %}
+  <form method="POST" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+      
+      <input type="text" name="name" placeholder="{{ translations['Source Name'] }}" required>
+      
+      <input type="text" name="url" placeholder="{{ translations['Source URL'] }}" required>
+      
+      <input type="text" name="category" placeholder="{{ translations['Category'] }}" required>
+      
+      <!-- IMAGE URL INPUT -->
+      <input type="text" name="image_url" placeholder="{{ translations['Image URL (logo)'] }}">
+      
+      <button type="submit" class="btn">
+          ➕ {{ translations["Add Source"] }}
+      </button>
+  </form>
+  {% endif %}
+
+  <!-- SEARCH FORM -->
+  <form method="GET" style="display:flex; gap:10px; margin-bottom:20px;">
+      
+      <input type="text"
+             name="search"
+             placeholder="🔍 {{ translations['Search Sources'] }}"
+             value="{{ request.args.get('search','') }}">
+
+      <button type="submit" class="btn">
+          {{ translations["Search"] }}
+      </button>
+  </form>
+
+  <!-- SOURCES GRID -->
+  <div class="sources-grid">
+
+{% for source in sources %}
+
+<div class="source-card">
+
+<!-- ✅ IMAGE FIX -->
+<img src="{{ source.image_url if source.image_url else 'https://www.google.com/s2/favicons?sz=128&domain=' + source.url.split('//')[-1].split('/')[0] }}" width="50">
+
+<h3>{{ source.name }}</h3>
+
+<p>{{ translations["Category"] }}: {{ source.category }}</p>
+
+<a href="{{ source.url }}" target="_blank" style="color:#3b82f6;">
+    {{ source.url }}
+</a>
+<p>
+<b>{{ translations["Status"] }}:</b>
+
+{% if source.status == "approved" %}
+<span class="status approved">Approved</span>
+
+
+{% endif %}
+
+</p>
+<br><br>
+
+{% if session.get("role") == "admin" %}
+<a href="{{ url_for('delete_source', id=source.id) }}" class="delete-btn">
+🗑 {{ translations["Delete"] }}
+</a>
+{% endif %}
+
+</div>
+
+{% endfor %}
+
+  </div>
+
+</div>
+
+{% endblock %}

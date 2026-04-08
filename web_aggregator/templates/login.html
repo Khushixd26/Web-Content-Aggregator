@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Web Content Aggregator</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 800px;
+            height: 500px;
+            background: white;
+            display: flex;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(0,0,0,0.3);
+        }
+
+        .left {
+            width: 50%;
+            background: linear-gradient(135deg, #43cea2, #185a9d);
+            color: white;
+            padding: 40px;
+        }
+
+        .left h1 {
+            margin-top: 40px;
+        }
+
+        .left p {
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .right {
+            width: 50%;
+            padding: 40px;
+        }
+
+        .right h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            border: none;
+            color: white;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #5a6fdc;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 20px;
+            color: gray;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Left Info Panel -->
+    <div class="left">
+        <h1>Web Content Aggregator</h1>
+        <p>
+            ✔ Read articles from multiple websites in one place<br><br>
+            ✔ Latest news, tech, sports and blogs<br><br>
+            ✔ Comment, give feedback and save time<br><br>
+            ✔ Multi-language support system
+        </p>
+    </div>
+
+    <!-- Right Login Panel -->
+    <div class="right">
+        <h2>Login to Your Account</h2>
+
+        <form method="POST">
+            <input type="text" name="username" placeholder="Enter Username" required>
+            <div style="position: relative; width: 100%;">
+    <input type="password" id="password" name="password" placeholder="Enter Password"
+           style="width:90%; padding-right:40px;" required>
+
+    <span onclick="togglePassword()" id="eyeIcon"
+          style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer;">
+        👁
+    </span>
+</div>
+
+            <!-- Select user type -->
+            <select name="role" required>
+                <option value="" disabled selected>Select Role</option>
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+                <option value="employee">Employee</option>
+            </select>
+
+            <button type="submit">Login</button>
+            <div class="footer-text">
+    New user?
+    <a href="/register" style="color:#667eea; font-weight:bold;">
+        Create Account
+    </a>
+</div>
+        </form>
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+        <div class="footer-text">
+            © 2026 Web Content Aggregator System
+        </div>
+    </div>
+
+</div>
+<script>
+function togglePassword() {
+    var pwd = document.getElementById("password");
+    var icon = document.getElementById("eyeIcon");
+
+    if (pwd.type === "password") {
+        pwd.type = "text";
+        icon.textContent = "🙈";
+    } else {
+        pwd.type = "password";
+        icon.textContent = "👁";
+    }
+}
+</script>
+</body>
+</html>
